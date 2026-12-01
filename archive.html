@@ -1137,6 +1137,71 @@
             .panel.visible .feature-grid .item,
             .panel.visible .pan-card { animation: none !important; }
         }
+        /* ===== 提取码独立复制 ===== */
+        .code-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .code-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 10px 7px 13px;
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+        }
+        .code-item .k {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        .code-item .v {
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            -webkit-user-select: all;
+            user-select: all;
+        }
+        .copy-code {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            font-size: 0.74rem;
+            font-family: var(--font-main);
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .copy-code:hover {
+            border-color: var(--accent-border);
+            color: var(--accent);
+            background: rgba(167, 139, 250, 0.08);
+        }
+        .copy-code.copied {
+            border-color: rgba(125, 232, 164, 0.5);
+            color: #7DE8A4;
+            animation: copyPulse 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes copyPulse {
+            0%   { transform: scale(1); }
+            45%  { transform: scale(0.93); }
+            100% { transform: scale(1); }
+        }
+        @media (max-width: 640px) {
+            .code-strip { flex-direction: column; }
+            .code-item { justify-content: space-between; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .copy-code.copied { animation: none !important; }
+        }
     </style>
 </head>
 <body>
@@ -1223,11 +1288,30 @@
                                 <span class="info"><span class="name">阿里云盘</span><span class="status">不限速下载</span></span>
                                 <span class="action">点击下载 →</span>
                             </a>
+                            <a href="https://yun.139.com/shareweb/#/w/i/2yA8R841psQ7l" class="pan-card" data-archive-download>
+                                <span class="icon">📱</span>
+                                <span class="info"><span class="name">移动云盘</span><span class="status">提取码：bl4r</span></span>
+                                <span class="action">点击下载 →</span>
+                            </a>
                             <a href="#" class="pan-card disabled">
                                 <span class="icon">🔗</span>
                                 <span class="info"><span class="name">夸克网盘</span><span class="status">待添加</span></span>
                                 <span class="action">敬请期待</span>
                             </a>
+                        </div>
+
+                        <div class="dl-label" style="margin:16px 0 8px;">🔑 提取码单独复制</div>
+                        <div class="code-strip">
+                            <div class="code-item">
+                                <span class="k">百度网盘提取码</span>
+                                <strong class="v">1234</strong>
+                                <button type="button" class="copy-code" data-code="1234">复制</button>
+                            </div>
+                            <div class="code-item">
+                                <span class="k">移动云盘提取码</span>
+                                <strong class="v">bl4r</strong>
+                                <button type="button" class="copy-code" data-code="bl4r">复制</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1534,6 +1618,44 @@
             }, true);
             window.addEventListener('pageshow', function(ev) {
                 if (ev.persisted) document.body.classList.remove('page-exit');
+            });
+        })();
+    </script>
+    <script>
+        // ===== 提取码单独复制 =====
+        (function() {
+            var btns = document.querySelectorAll('.copy-code');
+            if (!btns.length) return;
+
+            function fallbackCopy(text, done) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); done(); } catch (e) {}
+                document.body.removeChild(ta);
+            }
+
+            Array.prototype.forEach.call(btns, function(btn) {
+                btn.addEventListener('click', function() {
+                    var code = this.getAttribute('data-code') || '';
+                    var self = this;
+                    var done = function() {
+                        self.classList.add('copied');
+                        self.textContent = '✓ 已复制 ' + code;
+                        setTimeout(function() {
+                            self.classList.remove('copied');
+                            self.textContent = '复制';
+                        }, 2000);
+                    };
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(code).then(done).catch(function() { fallbackCopy(code, done); });
+                    } else {
+                        fallbackCopy(code, done);
+                    }
+                });
             });
         })();
     </script>
