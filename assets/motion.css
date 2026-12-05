@@ -1,0 +1,566 @@
+/* ==========================================================================
+   科技城存档 · 统一动效系统  motion.css  v1.0
+   设计方向：沉浸太空纵深
+   —— 多层视差星场 / 轨道运转 / 编排式入场 / 光标追光 / 3D 倾斜
+   依赖：motion.js（会在 <html> 上加 .tc-motion；脚本未加载时本文件全部不生效，
+        页面保持原有表现，不会出现"内容看不见"的风险）
+   ========================================================================== */
+
+html.tc-motion {
+    --m-ease-out: cubic-bezier(0.16, 1, 0.3, 1);          /* 指数减速，最利落 */
+    --m-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --m-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);  /* 轻微回弹 */
+    --m-dur: 0.6s;
+    --m-accent: #A78BFA;
+    --m-accent-soft: rgba(167, 139, 250, 0.22);
+}
+
+/* ==========================================================================
+   1. 星空画布（由 motion.js 接管 #starfield）
+   ========================================================================== */
+.m-space-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   2. 编排式入场（取代原来千篇一律的 0.8s 淡入上浮）
+   ========================================================================== */
+html.tc-motion .reveal,
+html.tc-motion .m-reveal {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) scale(0.985);
+    filter: blur(8px);
+    transition:
+        opacity var(--m-dur) var(--m-ease-out),
+        transform 0.74s var(--m-ease-out),
+        filter 0.5s ease;
+    transition-delay: var(--m-delay, 0s);
+    will-change: opacity, transform;
+}
+html.tc-motion .reveal.visible,
+html.tc-motion .m-reveal.visible {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+}
+/* 方向变体：避免所有元素同一种进场方式 */
+html.tc-motion .m-from-left { transform: translate3d(-48px, 0, 0) scale(0.985); }
+html.tc-motion .m-from-right { transform: translate3d(48px, 0, 0) scale(0.985); }
+html.tc-motion .m-zoom { transform: scale(0.9); }
+html.tc-motion .m-from-left.visible,
+html.tc-motion .m-from-right.visible,
+html.tc-motion .m-zoom.visible { transform: none; }
+
+/* 区块标题：标签弹出 + 标题升起的二级节奏 */
+html.tc-motion .section-header.visible .section-tag {
+    animation: mPopIn 0.62s var(--m-ease-spring) 0.08s both;
+}
+html.tc-motion .section-header.visible h2 {
+    animation: mTitleRise 0.9s var(--m-ease-out) 0.14s both;
+}
+
+/* ==========================================================================
+   3. 关键帧
+   ========================================================================== */
+@keyframes mCharIn {
+    0%   { opacity: 0; transform: translate3d(0, 0.62em, 0) rotateX(-55deg); filter: blur(10px); }
+    60%  { opacity: 1; }
+    100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes mFadeUp {
+    from { opacity: 0; transform: translate3d(0, 24px, 0); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes mDropIn {
+    from { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.94); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes mPopIn {
+    0%   { opacity: 0; transform: scale(0.72); }
+    100% { opacity: 1; transform: scale(1); }
+}
+@keyframes mTitleRise {
+    from { opacity: 0; transform: translate3d(0, 16px, 0); letter-spacing: 0.06em; }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes mArtIn {
+    0%   { opacity: 0; transform: translate3d(0, 9%, 0) scale(1.12); filter: blur(14px); }
+    100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes mOrbitSpin { to { transform: rotate(360deg); } }
+@keyframes mWheel {
+    0%   { transform: translateY(0); opacity: 0; }
+    20%  { opacity: 0.9; }
+    70%  { transform: translateY(11px); opacity: 0; }
+    100% { transform: translateY(11px); opacity: 0; }
+}
+@keyframes mSheenSweep {
+    0%       { left: -45%; opacity: 0; }
+    10%      { opacity: 1; }
+    42%,100% { left: 118%; opacity: 0; }
+}
+@keyframes mBarShimmer {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(320%); }
+}
+@keyframes mGlowBreath {
+    0%, 100% { opacity: 0.55; }
+    50%      { opacity: 1; }
+}
+@keyframes mPageIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+@keyframes mSparkFloat {
+    0%, 100% { transform: translateY(0) scale(1); opacity: 0.85; }
+    50%      { transform: translateY(-5px) scale(1.12); opacity: 1; }
+}
+
+/* ==========================================================================
+   4. 首页英雄区：开场编排（逐字浮现 + 行星升起 + 轨道运转）
+   ========================================================================== */
+html.tc-motion .hero .hero-badge {
+    animation: mDropIn 0.75s var(--m-ease-out) 0.12s both;
+}
+html.tc-motion .hero h1 {
+    perspective: 900px;
+}
+html.tc-motion .hero h1 .m-char {
+    display: inline-block;
+    opacity: 0;
+    transform-origin: 50% 100%;
+    animation: mCharIn 0.95s var(--m-ease-out) both;
+    animation-delay: calc(0.3s + var(--i, 0) * 42ms);
+    will-change: transform, opacity, filter;
+}
+html.tc-motion .hero h1 .m-line {
+    display: block;
+}
+html.tc-motion .hero .hero-sub {
+    animation: mFadeUp 0.85s var(--m-ease-out) 0.95s both;
+}
+html.tc-motion .hero .hero-buttons .btn-o {
+    animation: mPopIn 0.7s var(--m-ease-spring) both;
+}
+html.tc-motion .hero .hero-buttons .btn-o:nth-child(1) { animation-delay: 1.12s; }
+html.tc-motion .hero .hero-buttons .btn-o:nth-child(2) { animation-delay: 1.22s; }
+html.tc-motion .hero .hero-tags .tag {
+    animation: mPopIn 0.55s var(--m-ease-spring) both;
+    animation-delay: calc(1.38s + var(--i, 0) * 70ms);
+}
+/* 行星插画：整体从深空升起（动在 svg 上，外层留给视差用） */
+html.tc-motion .hero-art svg {
+    animation: mArtIn 1.5s var(--m-ease-out) 0.05s both;
+}
+/* 光焰呼吸更有存在感 */
+html.tc-motion .flame-glow {
+    animation: flamePulse 5.5s ease-in-out infinite alternate;
+}
+/* 轨道光点（motion.js 注入，沿行星环运行） */
+.m-orbit-dot { filter: drop-shadow(0 0 6px rgba(196, 181, 253, 0.95)); }
+
+/* 滚动提示 */
+.m-scroll-cue {
+    position: absolute;
+    right: 38px;
+    bottom: 34px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.62rem;
+    letter-spacing: 0.3em;
+    color: rgba(255, 255, 255, 0.42);
+    pointer-events: none;
+    animation: mFadeUp 0.9s var(--m-ease-out) 1.7s both;
+}
+.m-scroll-cue .m-mouse {
+    width: 20px;
+    height: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    border-radius: 12px;
+    position: relative;
+    background: rgba(8, 8, 16, 0.35);
+}
+.m-scroll-cue .m-mouse::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    width: 3px;
+    height: 6px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: #fff;
+    animation: mWheel 1.9s var(--m-ease-in-out) infinite;
+}
+@media (max-width: 860px) { .m-scroll-cue { display: none; } }
+
+/* ==========================================================================
+   5. 子页页面头：逐字浮现 + 轨道装饰
+   ========================================================================== */
+html.tc-motion .page-hero .crumbs {
+    animation: mDropIn 0.7s var(--m-ease-out) 0.1s both;
+}
+html.tc-motion .page-hero .hero-mono {
+    animation: mDropIn 0.7s var(--m-ease-out) 0.18s both;
+}
+html.tc-motion .page-hero h1 {
+    perspective: 900px;
+}
+html.tc-motion .page-hero h1 .m-char {
+    display: inline-block;
+    opacity: 0;
+    transform-origin: 50% 100%;
+    animation: mCharIn 0.9s var(--m-ease-out) both;
+    animation-delay: calc(0.26s + var(--i, 0) * 38ms);
+}
+html.tc-motion .page-hero .lead {
+    animation: mFadeUp 0.85s var(--m-ease-out) 0.72s both;
+}
+
+/* 公告详情页标题 */
+html.tc-motion .detail-head h1 { perspective: 900px; }
+html.tc-motion .detail-head h1 .m-char {
+    display: inline-block;
+    opacity: 0;
+    transform-origin: 50% 100%;
+    animation: mCharIn 0.9s var(--m-ease-out) both;
+    animation-delay: calc(0.2s + var(--i, 0) * 34ms);
+}
+
+/* 维护页标题 */
+html.tc-motion .maintenance-card h1 { perspective: 900px; }
+html.tc-motion .maintenance-card h1 .m-char {
+    display: inline-block;
+    opacity: 0;
+    transform-origin: 50% 100%;
+    animation: mCharIn 0.9s var(--m-ease-out) both;
+    animation-delay: calc(0.25s + var(--i, 0) * 40ms);
+}
+
+/* 轨道装饰：两圈倾斜的行星环 + 绕行光点（随滚动缓慢转动倾角） */
+.m-orbit-deco {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 660px;
+    height: 660px;
+    margin: -330px 0 0 -330px;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    animation: mDecoIn 1.8s var(--m-ease-out) 0.15s forwards;
+}
+@keyframes mDecoIn {
+    from { opacity: 0; transform: scale(0.82); }
+    to   { opacity: 1; transform: scale(1); }
+}
+.m-orbit-plane {
+    position: absolute;
+    inset: 0;
+    transform: rotateX(74deg) rotateZ(calc(-10deg + var(--m-rot, 0deg)));
+    will-change: transform;
+}
+.m-orbit-deco .m-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(167, 139, 250, 0.17);
+    animation: mOrbitSpin 32s linear infinite;
+}
+.m-orbit-deco .m-ring.r2 {
+    inset: 15%;
+    border-color: rgba(167, 139, 250, 0.1);
+    animation-duration: 48s;
+    animation-direction: reverse;
+}
+.m-orbit-deco .m-ring.r3 {
+    inset: 31%;
+    border-color: rgba(196, 181, 253, 0.08);
+    animation-duration: 22s;
+}
+.m-orbit-deco .m-ring span {
+    position: absolute;
+    top: -3.5px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border-radius: 50%;
+    background: #C4B5FD;
+    box-shadow: 0 0 16px 4px rgba(167, 139, 250, 0.75);
+}
+.m-orbit-deco .m-ring.r2 span { background: #7DD3FC; box-shadow: 0 0 14px 3px rgba(125, 211, 252, 0.6); }
+.m-orbit-deco .m-ring.r3 span { width: 5px; height: 5px; margin-left: -2.5px; top: -2.5px; }
+@media (max-width: 860px) {
+    .m-orbit-deco { width: 420px; height: 420px; margin: -210px 0 0 -210px; }
+}
+
+/* ==========================================================================
+   6. 卡片：3D 倾斜 + 光标追光
+   ========================================================================== */
+html.tc-motion .m-tilt {
+    position: relative;
+    transform-style: preserve-3d;
+    transition:
+        transform 0.5s var(--m-ease-out),
+        border-color 0.3s ease,
+        box-shadow 0.5s ease,
+        background 0.3s ease;
+}
+html.tc-motion .m-tilt.is-tilting {
+    transition-duration: 0.14s, 0.3s, 0.3s, 0.3s;
+}
+.m-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.42s ease;
+    background:
+        radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%),
+            rgba(167, 139, 250, 0.20),
+            rgba(167, 139, 250, 0.05) 46%,
+            transparent 72%);
+}
+html.tc-motion .m-tilt:hover .m-glow { opacity: 1; }
+/* 追光描边：边框在光标处亮起 */
+.m-glow::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(200px circle at var(--mx, 50%) var(--my, 0%),
+        rgba(196, 181, 253, 0.85), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.9;
+}
+
+/* ==========================================================================
+   7. 按钮：磁吸 + 扫光
+   ========================================================================== */
+html.tc-motion .btn-o {
+    position: relative;
+    overflow: hidden;
+    transition:
+        transform 0.3s var(--m-ease-out),
+        box-shadow 0.32s ease,
+        background 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease;
+}
+html.tc-motion .btn-o::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -120%;
+    width: 58%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.30), transparent);
+    transform: skewX(-18deg);
+    transition: left 0.7s var(--m-ease-out);
+    pointer-events: none;
+}
+html.tc-motion .btn-o.light::after {
+    background: linear-gradient(100deg, transparent, rgba(167, 139, 250, 0.30), transparent);
+}
+html.tc-motion .btn-o:hover::after { left: 145%; }
+
+/* ==========================================================================
+   8. 导航栏：下滑收起 / 上滑出现 + 链接下划线
+   ========================================================================== */
+html.tc-motion .navbar {
+    transition:
+        background 0.35s ease,
+        border-color 0.35s ease,
+        backdrop-filter 0.35s ease,
+        transform 0.5s var(--m-ease-out);
+}
+html.tc-motion .navbar.nav-hidden {
+    transform: translate3d(0, -102%, 0);
+}
+html.tc-motion .nav-menu a {
+    position: relative;
+    padding: 6px 0;
+}
+html.tc-motion .nav-menu a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--m-accent), transparent);
+    transform: scaleX(0);
+    transition: transform 0.42s var(--m-ease-out);
+}
+html.tc-motion .nav-menu a:hover::after,
+html.tc-motion .nav-menu a.active::after { transform: scaleX(1); }
+html.tc-motion .navbar-brand svg {
+    transition: transform 0.6s var(--m-ease-spring), filter 0.4s ease;
+}
+html.tc-motion .navbar-brand:hover svg {
+    transform: scale(1.16) rotate(-14deg);
+    filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.85));
+}
+
+/* ==========================================================================
+   9. 时间轴：光线生长 + 沿线移动的光点
+   ========================================================================== */
+.m-tl-spark {
+    position: absolute;
+    left: 7px;
+    top: 10px;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 14px 4px rgba(167, 139, 250, 0.85), 0 0 3px 1px #fff;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 2;
+}
+.m-tl-spark.on { opacity: 1; }
+html.tc-motion .timeline-item.visible .timeline-card {
+    animation: mFadeUp 0.7s var(--m-ease-out) both;
+}
+
+/* ==========================================================================
+   10. 顶部滚动进度条（各页统一，motion.js 会补齐缺失的节点）
+   ========================================================================== */
+#scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, rgba(167, 139, 250, 0.18), #A78BFA 55%, #C4B5FD);
+    box-shadow: 0 0 14px rgba(167, 139, 250, 0.6);
+    z-index: 9999;
+    pointer-events: none;
+    overflow: hidden;
+}
+#scroll-progress::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 30%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+    animation: mBarShimmer 2.4s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   11. 搜索框聚焦呼吸
+   ========================================================================== */
+html.tc-motion .search-wrap:focus-within {
+    animation: mGlowBreath 2.6s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   12. 页脚：链接下划线滑入
+   ========================================================================== */
+html.tc-motion .footer-col a {
+    position: relative;
+    display: inline-block;
+}
+html.tc-motion .footer-col a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.42s var(--m-ease-out);
+}
+html.tc-motion .footer-col a:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+}
+
+/* ==========================================================================
+   13. 回到顶部：弹性出现
+   ========================================================================== */
+html.tc-motion .back-top {
+    transition: opacity 0.35s ease, transform 0.5s var(--m-ease-spring), background 0.25s ease, visibility 0.35s;
+}
+html.tc-motion .back-top.visible { transform: translateY(0) scale(1); }
+html.tc-motion .back-top:not(.visible) { transform: translateY(14px) scale(0.8); }
+html.tc-motion .back-top:hover { transform: translateY(-3px) scale(1.06); }
+
+/* ==========================================================================
+   14. 页面切换：更利落的淡出
+   ========================================================================== */
+html.tc-motion body {
+    animation: mPageIn 0.5s var(--m-ease-out) both;
+}
+html.tc-motion body.page-exit {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.994);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* ==========================================================================
+   15. 细节：图标/徽章微动
+   ========================================================================== */
+html.tc-motion .scenario-card .icon {
+    transition: transform 0.55s var(--m-ease-spring);
+}
+html.tc-motion .scenario-card:hover .icon {
+    transform: translateY(-7px) scale(1.18) rotate(-8deg);
+    filter: drop-shadow(0 8px 16px rgba(167, 139, 250, 0.55));
+}
+html.tc-motion .timeline-card .badge,
+html.tc-motion .hero-badge .pill-new {
+    transition: transform 0.4s var(--m-ease-spring);
+}
+html.tc-motion .timeline-card:hover .badge { transform: scale(1.08); }
+html.tc-motion .team-card::after {
+    animation: mSheenSweep 8.5s ease-in-out 2s infinite;
+}
+html.tc-motion .planet-ico {
+    display: inline-block;
+    animation: mSparkFloat 5s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   16. 减少动态效果：全部关闭
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    html.tc-motion *,
+    html.tc-motion *::before,
+    html.tc-motion *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    html.tc-motion .reveal,
+    html.tc-motion .m-reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
+    .m-orbit-deco, .m-scroll-cue, .m-tl-spark, .m-glow { display: none !important; }
+    #scroll-progress::after { animation: none !important; }
+}
+
+/* 触屏设备：关闭 3D 倾斜相关过渡抖动 */
+@media (hover: none) {
+    .m-glow { display: none; }
+}
