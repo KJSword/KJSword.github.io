@@ -840,6 +840,7 @@
             .timeline-item.visible .dot { animation: none !important; }
         }
     </style>
+    <link rel="stylesheet" href="assets/motion.css?v=1">
 </head>
 <body>
     <div id="scroll-progress" aria-hidden="true"></div>
@@ -1475,43 +1476,9 @@
     </script>
     <script>
         // ===== 首页动效：滚动进度 + 英雄区视差 + 时间轴生长 =====
-        (function() {
-            var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-            var bar = document.getElementById('scroll-progress');
-            var art = document.querySelector('.hero-art');
-            var inner = document.querySelector('.hero-inner');
-            var timeline = document.querySelector('.timeline');
-            var ticking = false;
-
-            function update() {
-                ticking = false;
-                var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-                var max = document.documentElement.scrollHeight - window.innerHeight;
-
-                if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max).toFixed(4) : 0) + ')';
-
-                if (!reduce) {
-                    if (art) art.style.transform = 'translate3d(-50%,' + (y * 0.16).toFixed(1) + 'px,0)';
-                    if (inner) {
-                        var p = Math.min(1, y / 640);
-                        inner.style.transform = 'translate3d(0,' + (y * -0.06).toFixed(1) + 'px,0)';
-                        inner.style.opacity = (1 - p * 0.85).toFixed(3);
-                    }
-                }
-
-                if (timeline) {
-                    var r = timeline.getBoundingClientRect();
-                    var p2 = (window.innerHeight * 0.74 - r.top) / Math.max(1, r.height * 0.92);
-                    timeline.style.setProperty('--tl', Math.max(0, Math.min(1, p2)).toFixed(3));
-                }
-            }
-            function onScroll() {
-                if (!ticking) { ticking = true; requestAnimationFrame(update); }
-            }
-            window.addEventListener('scroll', onScroll, { passive: true });
-            window.addEventListener('resize', onScroll);
-            update();
-        })();
+        // 已统一迁移到 assets/motion.js（视差 / 进度条 / 时间轴 / 星空画布），
+        // 保留此注释以便对照旧实现。
     </script>
+    <script src="assets/motion.js?v=1"></script>
 </body>
 </html>
